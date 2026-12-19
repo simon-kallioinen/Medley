@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* mobil: visa A4-sidan nedskalad (som på dator/iPad) i stället för att trycka ihop den; menyer förstoras igen */
+(function(){try{var m=Math.min(screen.width,screen.height);if(m<700){document.querySelector('meta[name=viewport]').setAttribute('content','width=840');document.documentElement.classList.add('phone')}}catch(e){}})();</script>
 <title>Medley</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -142,6 +144,10 @@ header.hd{margin-bottom:calc(var(--gap) + var(--cs)*.4)}
 .dir{right:0;padding-left:3px;font:italic 600 max(var(--ls),calc(var(--cs)*.42),12px)/1.1 var(--text-font)}
 .bn{position:absolute;left:4px;top:-4px;font:500 max(10px,calc(var(--cs)*.33))/1 var(--text-font);color:#8a8a8a;z-index:2;pointer-events:none}
 .cell.rs .bn{left:17px}
+.rk{position:absolute;bottom:calc(100% + 3px);right:calc(100% + 2px);z-index:4;white-space:nowrap;display:flex}
+.rk.lg{right:auto;left:0}
+.rk.lg .reh{font-size:max(calc(var(--cs)*.4),12px);padding:.15em .3em}
+.rk.lg.hi{bottom:calc(100% + 6px + max(calc(var(--cs)*.6),16px))}
 .reh{background:var(--ink);color:#fff;font:700 max(calc(var(--cs)*.56),14px)/1 var(--chord-font);padding:.1em .2em}
 .sym{display:block;height:max(calc(var(--cs)*.85),22px);width:auto}
 .end{position:absolute;left:0;right:0;top:min(calc(var(--cs)*-.5),-15px);height:calc(var(--cs)*.6);border-top:1.6px solid var(--ink);pointer-events:none}
@@ -199,6 +205,9 @@ header.hd{margin-bottom:calc(var(--gap) + var(--cs)*.4)}
 .flow .c{font:700 calc(var(--cs)*.6)/1.15 var(--chord-font);padding-right:.35em;min-height:1.15em}
 .flow .c sup{font-size:.68em}
 .flow .c.ce{padding:0}
+.flow .u.fbar{margin-left:.2em}
+.flow .u.fbar .c{border-left:2px solid #666;padding-left:.3em}
+.flow .u.fbar .c.ce{padding-left:.3em;min-width:.6em}
 .flow .c .fq{font-size:.82em}
 .flow .u.co .w{min-width:.5em}
 .flow .frh{display:inline-block;font:700 calc(var(--ls)*1.05)/1 var(--chord-font);border:2px solid #111;padding:1px 5px;margin:4px 0 6px}
@@ -289,6 +298,8 @@ body.libOn #lib{transform:none}
 #libBody .row2{display:flex;gap:4px;flex-wrap:wrap}
 #libBody .row2 select{flex:none;max-width:48%}
 #libBody .row2 input{flex:1 1 100%}
+#libBody .row2 input.bp2{flex:0 0 72px}
+#libBody .row2 input.nt2{flex:1 1 60%}
 #libBody .mv{display:flex;flex-direction:column;gap:2px}
 #libBody .mv .ic{min-height:24px;height:24px;width:28px;font-size:13px}
 #libBody .setbar,#libBody .foot{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -344,6 +355,8 @@ body.libOn #lib{transform:none}
 .lpv td{border-left:1px solid #999;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lpv td.lv,.lpv th:first-child{width:24px;border:0;color:#777}
 .lpv td.lp,.lpv th:nth-child(2){width:70px;border:0;text-align:right;font-style:italic}
+html.phone #bar,html.phone #lib,html.phone .dlg2>.box,html.phone #dlg>.box,html.phone #fsbar,html.phone #fsbarL,html.phone #toast{zoom:1.9}
+html.phone #lib{width:min(400px,46vw)}
 #qdlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
 #qdlg.on{display:flex}
 #qdlg .box{background:#fff;border-radius:10px;padding:20px;width:min(460px,100%);font-size:15px}
@@ -471,12 +484,12 @@ body.fs .frag:hover{outline:none}
   <div class="grp">
     <button id="bPlay" title="Play the song with melody and a backing band (Space)">▶ Play</button>
     <span class="set"><input id="pBpm" type="number" min="30" max="320" step="2" value="120" style="width:58px" aria-label="Tempo in beats per minute" title="Tempo (beats per minute)"> bpm</span>
-    <select id="pStyle" aria-label="Groove" title="Groove"><option value="swing">Swing</option><option value="ballad">Ballad</option><option value="pop">Pop / rock</option><option value="bossa">Bossa nova</option><option value="waltz">Jazz waltz</option></select>
+    <select id="pStyle" aria-label="Groove" title="Groove"><option value="swing">Swing</option><option value="ballad">Ballad</option><option value="sballad">Ballad – swing</option><option value="pop">Pop / rock</option><option value="bossa">Bossa nova</option><option value="waltz">Jazz waltz</option></select>
     <button class="tg" data-p="pnMix" aria-expanded="false" title="Volume and mute per instrument">🎚 Mixer</button>
   </div>
   <span class="sep"></span>
   <div class="grp">
-    <span class="set">View <select id="sView"><option value="mix">Chords, notation and lyrics</option><option value="lead">Lead sheet</option><option value="cl">Chords and synced lyrics</option><option value="cu">Chords + unsynced lyrics below</option><option value="su">Synced + unsynced (copy text into the bars)</option><option value="cn">Chords and notation</option><option value="c">Chords only</option><option value="flow">Chords over lyrics (no bars)</option><option value="txt">Lyrics only</option></select></span>
+    <span class="set">View <select id="sView"><option value="mix">Chords, notation and lyrics</option><option value="lead">Lead sheet</option><option value="cl">Chords and synced lyrics</option><option value="cu">Chords + unsynced lyrics below</option><option value="su">Synced + unsynced (copy text into the bars)</option><option value="cn">Chords and notation</option><option value="c">Chords only</option><option value="flow">Chords over lyrics</option><option value="txt">Lyrics only</option></select></span>
     <span class="set">Key <select id="sKey" aria-label="Transpose to key"></select></span>
   </div>
   <span class="sep"></span>
@@ -824,7 +837,7 @@ function chordParts(c){
 }
 /* ================= Transponering ================= */
 /* lead sheet bara när varje rad har notation */
-const rowHasNot=row=>['row','bar'].some(at=>['above','below'].some(w=>fragsAt(at,w,row).some(f=>f.kind==='abc')));
+const rowHasNot=row=>['row','bar'].some(at=>['above','below'].some(w=>fragsAt(at,w,row,st.frags||[]).some(f=>f.kind==='abc')));
 const leadOK=()=>!!(song&&song.rows.length&&song.rows.every(rowHasNot));
 const VW=()=>{const v=(SL&&SL.view)||st.view||'mix';return v==='lead'&&!leadOK()?'mix':v},showNot=()=>!['cl','c','flow','txt','cu','su'].includes(VW()),showLyr=()=>!['cn','c','cu'].includes(VW());
 const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11];
@@ -943,15 +956,15 @@ function iRealSongs(text){
   if(parts.length>1&&!parts[parts.length-1].includes('=')) parts.pop(); // spellistans namn
   return parts.filter(p=>p.trim()).map(p=>{
     const f=p.split('=');
-    let title,composer,style,key,music;
+    let title,composer,style,key,music,pstyle='',bpm=0;
     if(book){[title,composer,style,key,,music]=f}
-    else{title=f[0];composer=f[1];style=f[3];key=f[4];music=f[6]||''}
+    else{title=f[0];composer=f[1];style=f[3];key=f[4];music=f[6]||'';pstyle=(f[7]||'').trim();bpm=+f[8]||0} // iReal: …=Music=Kompstil=Tempo=Repriser
     const pre='1r34LbKcu7';
     if(music.startsWith(pre)) music=unscramble(music.slice(pre.length));
     composer=(composer||'').trim();
     const cp=composer.split(' ');
     if(cp.length===2&&!composer.includes(',')) composer=cp[1]+' '+cp[0]; // iReal sparar "Efternamn Förnamn"
-    return {title:(title||'').trim(),composer,style:(style||'').trim(),key,music,raw:p,book};
+    return {title:(title||'').trim(),composer,style:(style||'').trim(),key,music,raw:p,book,pstyle,bpm:bpm>=30&&bpm<=400?bpm:0};
   });
 }
 function unscramble(s){
@@ -1094,7 +1107,7 @@ function parseIReal(sg){
   if(!last.right) last.right='light-heavy';
   const rowsF=rows.filter(r=>r.length);
   markEndings(measures,rowsF);
-  return {title:sg.title,composer:sg.composer,style:sg.style,measures,rows:rowsF,src:'ireal',key:(sg.key||'C').replace(/m$/,'-')};
+  return {title:sg.title,composer:sg.composer,style:sg.style,measures,rows:rowsF,src:'ireal',key:(sg.key||'C').replace(/m$/,'-'),bpm:sg.bpm||0,pstyle:sg.pstyle||''};
 }
 
 /* ================= Rendering ================= */
@@ -1117,7 +1130,7 @@ const MAR={n:[13,12],s:[6,6],m:[3,3],w:[3,3]};
 function render(target=sheet){
   if(!song){return}
   const r=target.style;
-  r.setProperty('--cs',st.cs+'px');r.setProperty('--ls',st.ls+'px');r.setProperty('--gap',st.gap+'px');r.setProperty('--ns',(st.ns||13)+'px');
+  r.setProperty('--cs',st.cs+'px');r.setProperty('--ls',st.ls+'px');r.setProperty('--csb',st.cs+'px');r.setProperty('--lsb',st.ls+'px');r.setProperty('--gap',st.gap+'px');r.setProperty('--ns',(st.ns||13)+'px');
   target.classList.toggle('hideEmpty',st.hide);
   target.classList.toggle('colv',!!st.cv);
   setTr();
@@ -1139,7 +1152,7 @@ function render(target=sheet){
     const hm=row.some(M=>M.reh||M.dirs.length||M.end);
     const lead=VW()==='lead';
     const pb=ri>0&&(st.pb||[]).includes(row[0].i);
-    h+=`<section class="row${hm?' hm':''}${lead?' lead':''}${pb?' pb':''}" style="${row.w8?`--cs:${Math.round(st.cs*.68)}px;--ls:${Math.max(9,Math.round(st.ls*.85))}px;`:''}--n:${n};--pkw:${pkWidth(row[0].i)}px;${row.spacer?`margin-top:calc(var(--gap) + ${row.spacer*10}px)`:''}" data-r="${ri}">`+(ri>0?`<button class="pbB" data-pb="${row[0].i}" title="${pb?'Remove the page break':'New page from this row when printing'}">${pb?'✕ Page break':'⤓ Page break'}</button>`:'')+notesLine(row)+fragRows(row,'above')+`<div class="cr"><div class="gut">`;
+    h+=`<section class="row${hm?' hm':''}${lead?' lead':''}${pb?' pb':''}" style="${row.w8?`--cs:calc(var(--csb) * .68);--ls:max(9px,calc(var(--lsb) * .85));`:''}--n:${n};--pkw:${pkWidth(row[0].i)}px;${row.spacer?`margin-top:calc(var(--gap) + ${row.spacer*10}px)`:''}" data-r="${ri}">`+(ri>0?`<button class="pbB" data-pb="${row[0].i}" title="${pb?'Remove the page break':'New page from this row when printing'}">${pb?'✕ Page break':'⤓ Page break'}</button>`:'')+notesLine(row)+fragRows(row,'above')+`<div class="cr"><div class="gut">`;
     const f=row[0];
     if(f.time&&f.col===0) h+=`<span class="ts"><span>${f.time[0]}</span><span>${f.time[1]}</span></span>`;
     h+=`</div>`;
@@ -1179,8 +1192,8 @@ function render(target=sheet){
       if(midTs) h+=`<span class="ts"><span>${M.time[0]}</span><span>${M.time[1]}</span></span>`;
       if(M.end) h+=`<span class="end${M.end.s?' s':''}${M.end.e?' e':''}">${M.end.label?`<span>${esc(M.end.label)}</span>`:''}</span>`;
       const L=[],R=[];
-      if(M.reh) L.push(`<span class="reh">${esc(M.reh)}</span>`);
-      else if(st.bn!==false&&VW()!=='lead') h+=`<span class="bn">${M.i+1}</span>`;
+      if(M.reh) h+=`<span class="rk${M.reh.length>2?' lg':''}${M.end&&M.end.s?' hi':''}"><span class="reh">${esc(M.reh)}</span></span>`; // sektionsmärke: kort (A, B) till vänster om taktstrecket, långt (Verse) ovanför takten
+      if(st.bn!==false&&VW()!=='lead'&&!(M.end&&M.end.s)) h+=`<span class="bn">${M.i+1}</span>`;
       if(M.keyCh) L.push(`<span class="kch">${esc(keyMark(M.keyCh))}</span>`);
       for(const d of M.dirs){const x=d.k==='segno'?SEGNO:d.k==='coda'?CODA:`<span class="wd">${esc(d.t)}</span>`;(d.side==='l'?L:R).push(x)}
       if(L.length) h+=`<span class="mk">${L.join('')}</span>`;
@@ -1284,12 +1297,12 @@ function flowHTML(withChords){
   let html='<div class="flow'+(withChords?' fc':'')+'">',line=[],lastLap=0,lastV=null;
   const flush=()=>{if(!line.length)return;
     const any=line.some(u=>u.t),anyC=line.some(u=>u.c);
-    if(any||(withChords&&anyC))html+='<div class="fl">'+line.map((u,ui)=>withChords?`<span class="u${u.t?'':' co'}${u.j?' j':''}"><span class="c${u.c?'':' ce'}">${u.c||'\u200b'}</span><span class="w">${u.t?esc(u.t):'&nbsp;'}</span></span>`:`${ui&&!u.j&&u.t?' ':''}<span class="u${u.j?' j':''}">${esc(u.t)}</span>`).join('')+'</div>';
+    if(any||(withChords&&anyC))html+='<div class="fl">'+line.map((u,ui)=>withChords?`<span class="u${u.t?'':' co'}${u.j?' j':''}${u.bl&&ui?' fbar':''}"><span class="c${u.c?'':' ce'}">${u.c||'\u200b'}</span><span class="w">${u.t?esc(u.t):'&nbsp;'}</span></span>`:`${ui&&!u.j&&u.t?' ':''}<span class="u${u.j?' j':''}">${esc(u.t)}</span>`).join('')+'</div>';
     line=[]};
   seq.forEach(({m,v,lap},k)=>{
     const M=ms[m];
     if(lap!==lastLap){flush();html+='<div class="fsep"></div>';lastLap=lap}
-    const lbl=rowStart.has(m)?(M.reh||(M.dirs||[]).filter(d=>d.k==='words'&&!/D\.\s?[SC]|fine|coda|solo/i.test(d.t)).map(d=>d.t).join(' ')):'';
+    const lbl=M.reh||(rowStart.has(m)?(M.dirs||[]).filter(d=>d.k==='words'&&!/D\.\s?[SC]|fine|coda|solo/i.test(d.t)).map(d=>d.t).join(' '):''); // sektionsmärke var som helst i raden
     if(lbl){flush();if(k)html+='<div class="fgap"></div>';html+=`<div class="frh${M.reh?'':' fw'}">${esc(lbl)}</div>`}
     else if(rowStart.has(m)||(k&&seq[k-1].m!==m-1))flush();
     if(rowStart.has(m)&&st.pu){const pk=((st.pickups||{})[m]||{})[v]||((v>1&&!((st.pickups||{})[m]||{})[v])?'':'');
@@ -1308,6 +1321,8 @@ function flowHTML(withChords){
       else{ // flera ackord på samma ord, eller takt utan text: egna ackordrutor
         const u={t:'',c:chordSpan(c),f};let at=U.findIndex(x=>x.f>f);if(at<0)at=U.length;U.splice(at,0,u)}
     }
+    // taktstreck före taktens första ackord/stavelse (Chords over lyrics)
+    if(withChords){if(!U.length)U.push({t:'',c:'',f:0});U[0].bl=true}
     // stavelse som fortsätter ordet: ingen lucka före nästa
     for(const u of U){if(u.t==='↵'){if(u.c){u.t='';line.push(u)}flush();continue}
       const prev=line[line.length-1];if(prev&&prev.cont&&u.t)u.j=true;line.push(u)}
@@ -1892,7 +1907,7 @@ function importPlaylist(ir){
 }
 function openFromLib(id,item){
   const r=LIB.songs[id];if(!r)return;
-  SL=item?{set:item.set,i:item.i,key:item.it.key||'',note:item.it.note||'',view:item.it.view||''}:null;
+  SL=item?{set:item.set,i:item.i,key:item.it.key||'',note:item.it.note||'',view:item.it.view||'',bpm:item.it.bpm||0}:null;
   try{loadXML(r.src,r.state||null,0,id)}catch(e){toast(e.message,5000)}
   if(document.body.classList.contains('fs')){document.body.classList.remove('libOn');fsNav();scrollTo(0,0)}
 }
@@ -1974,7 +1989,7 @@ function renderLib(){
           <div class="sm"><button class="op" data-act="openItem" data-i="${i}"><b>${esc(r.title)}</b></button>
           <div class="row2"><select data-k="${i}" aria-label="Key for this setlist"><option value="">Song key (${esc(keyLabel((r.state&&r.state.key)||r.key))})</option>${keys.map(k=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(keyLabel(k))}</option>`).join('')}</select>
           <select data-vw="${i}" aria-label="View for this song in the setlist" title="View when the song is opened from this setlist">${VIEWS.map(([v,l])=>`<option value="${v}" ${(it.view||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
-          <input class="nt2" data-n="${i}" placeholder="Note, e.g. capo 2" value="${esc(it.note||'')}"></div></div>
+          <input class="nt2" data-n="${i}" placeholder="Note, e.g. capo 2" value="${esc(it.note||'')}"><input class="bp2" data-bp="${i}" type="number" min="30" max="320" inputmode="numeric" placeholder="BPM" title="Tempo for this song in the setlist (empty = the song’s own)" value="${it.bpm||''}" style="width:68px"></div></div>
           <span class="mv"><button class="ic" data-act="up" data-i="${i}" title="Move up">↑</button><button class="ic" data-act="down" data-i="${i}" title="Move down">↓</button><button class="ic" data-act="rm" data-i="${i}" title="Remove">×</button></span></div>`;
       }).join('')||'<p class="hint">Empty setlist. Add songs with + in the Songs tab, or with “Add current song” below.</p>'}</div>
       <div class="foot"><button data-act="addCur">+ Add current song</button><button data-act="addBrk">+ Add break</button><button data-act="exportSet" title="Save this setlist and its songs to a file – open it with Open file… on another device">⤓ Save setlist</button>
@@ -2064,6 +2079,7 @@ $('#libBody').addEventListener('change',e=>{
 $('#libBody').addEventListener('input',e=>{
   const t=e.target,S=LIB.sets[activeSet];if(!S)return;
   if(t.dataset.n!==undefined){S.items[+t.dataset.n].note=t.value;putSet(S)}
+  if(t.dataset.bp!==undefined){const i=+t.dataset.bp,v=+t.value;S.items[i].bpm=v>=30&&v<=320?v:0;putSet(S);if(SL&&SL.set===S.id&&SL.i===i){SL.bpm=S.items[i].bpm;plSync()}}
   else if(t.classList.contains('bkl')){S.items[+t.dataset.i].label=t.value;putSet(S)}
 });
 /* dra och släpp för att ändra ordning */
@@ -2173,7 +2189,7 @@ function printSet(S){
       const pg=document.createElement('section');pg.className='pg';
       pg.innerHTML=`<div class="pgh"><span>${esc(S.name)}</span><span>${n} / ${songsN}</span></div><div class="sheetlike"></div>`;
       area.appendChild(pg);
-      SL={set:S.id,i:S.items.indexOf(it),key:it.key||'',note:it.note||'',view:it.view||''};
+      SL={set:S.id,i:S.items.indexOf(it),key:it.key||'',note:it.note||'',view:it.view||'',bpm:it.bpm||0};
       render(pg.querySelector('.sheetlike'));SL=null;
     }
   }finally{
@@ -2208,8 +2224,11 @@ addEventListener('afterprint',()=>{
 
 /* ================= Notfragment (ABC och bilder) ================= */
 const FRAG_ABC_OK=()=>typeof ABCJS!=='undefined';
-function fragsAt(at,where,row){
-  return (st.frags||[]).filter(f=>{
+let VF=null,VR=null; // omfördelade noter / rader när Bars per row används i vyer med noter
+const FR=()=>VF||st.frags||[];
+const rowByStart=i=>(VR||song.rows).find(r=>r[0].i===i);
+function fragsAt(at,where,row,list){
+  return (list||FR()).filter(f=>{
     if(f.at!==at) return false;
     if(at==='song') return f.pos===where;
     if(f.pos!==where) return false;
@@ -2279,7 +2298,7 @@ function lyricW(f,row){
   const bars=row.slice(start,start+nb.length-off);
   { // bindebåge från föregående rads fragment: hoppa över första noten
     const m0=row[start].i;
-    const pf=(st.frags||[]).find(g=>g!==f&&g.kind==='abc'&&g.pos!=='ex'&&typeof g.m==='number'&&g.m<m0&&(()=>{const pb=abcNotesPerBar(g.abc||'');return g.m+pb.length===m0&&pb.endTie})());
+    const pf=FR().find(g=>g!==f&&g.kind==='abc'&&g.pos!=='ex'&&typeof g.m==='number'&&g.m<m0&&(()=>{const pb=abcNotesPerBar(g.abc||'');return g.m+pb.length===m0&&pb.endTie})());
     if(pf&&nb[off]&&nb[off].length)nb[off][0]=true;
   }
   const syl=t=>{const out=[];for(const w of (t||'').replace(LBL,'').replace(/↵/g,' ').replace(/\t/g,' ').replace(/[|*~_\\]/g,' ').split(/\s+/).filter(Boolean)){const ps=w.replace(/^-+(?=.)/,'').replace(/-(?=.)/g,'-\u0001').split('\u0001');out.push(...ps)}return out};
@@ -2421,9 +2440,74 @@ function drawAbc(el,f,width,extra='',more=null){
 }
 /* "Minimum, 8 bars per row": två rader i schemat blir en (inte i lead sheet / med notrader, upptakter eller sidbrytningar mitt i) */
 function viewRows(){
+  VF=null;VR=null;
+  const R0=layoutRows();
+  if(R0===song.rows)return R0;
+  VR=R0;
+  if(showNot()&&(st.frags||[]).some(f=>f.kind==='abc'&&(f.at==='row'||f.at==='bar')&&f.align!==false))VF=reflowFrags(R0);
+  return R0;
+}
+/* ABC: varje takts innehåll (utan taktstreck) */
+function abcBarRanges(body){
+  const out=[];let i=0,segS=0,has=false;
+  const close=(e,be)=>{if(has)out.push({s:segS,e,be});has=false};
+  while(i<body.length){
+    const c=body[i];
+    if(c==='"'||c==='!'){const j=body.indexOf(c,i+1);i=j<0?body.length:j+1;has=true;continue}
+    if(c==='{'){const j=body.indexOf('}',i+1);i=j<0?body.length:j+1;continue}
+    if(c==='['&&/[A-Za-z]:/.test(body.slice(i+1,i+3))){const j=body.indexOf(']',i+1);i=j<0?body.length:j+1;continue}
+    if(c==='|'||(c===':'&&/[|:]/.test(body[i+1]||''))||(c==='['&&body[i+1]==='|')){
+      let j=i;while(j<body.length&&(/[|:\]]/.test(body[j])||(body[j]==='['&&body[j+1]==='|')))j++;
+      let k=j;while(k<body.length&&/[0-9,\-]/.test(body[k])&&/\d/.test(body[j]||''))k++;
+      close(i,k);segS=k;i=k;continue}
+    if(!/\s/.test(c))has=true;i++;
+  }
+  close(body.length,body.length);
+  return out;
+}
+/* noterna takt för takt ur de sparade notraderna, satta ihop igen för vyns rader */
+function reflowFrags(rows){
+  const per={}; // takt -> {pos: {t, L, head, f}}
+  const src=(st.frags||[]).filter(f=>f.kind==='abc'&&(f.at==='row'||f.at==='bar')&&f.align!==false);
+  const firstOf={};
+  for(const f of src){
+    const row=song.rows.find(r=>r.some(M=>M.i===f.m));if(!row)continue;
+    const start=f.at==='bar'?row.findIndex(M=>M.i===f.m):0;if(start<0)continue;
+    const L=(f.abc||'').split('\n');let h=0;while(h<L.length&&/^([A-Za-z]:|%)/.test(L[h]))h++;
+    const head=L.slice(0,h),body=L.slice(h).join('\n');
+    const Lm=/^L:\s*(\d+\/\d+)/m.exec(head.join('\n')),Ln=Lm?Lm[1]:'1/8';
+    abcBarRanges(body).forEach((b,k)=>{const M=row[start+k];if(!M)return;
+      ((per[M.i]=per[M.i]||{})[f.pos])={t:body.slice(b.s,b.e).replace(/\[M:[^\]]*\]/g,' ').trim(),L:Ln,head,f}});
+    firstOf[row[start].i]=f;
+  }
+  const out=[];
+  for(const nr of rows){
+    for(const pos of ['above','below']){
+      const idx=nr.map(M=>per[M.i]&&per[M.i][pos]?1:0);
+      const a=idx.indexOf(1),b=idx.lastIndexOf(1);if(a<0)continue;
+      const e0=per[nr[a].i][pos],f0=e0.f;
+      const t=effTime(nr[a].i);
+      const head=e0.head.filter(l=>!/^M:/.test(l));head.splice(Math.max(0,head.findIndex(l=>/^K:/.test(l))),0,nr[a].i===0?`M:${t[0]}/${t[1]}`:'M:none'); // taktart bara i första raden; byten läggs in av withBars
+      let curL=e0.L,body='';
+      for(let k=a;k<=b;k++){
+        const e=per[nr[k].i]&&per[nr[k].i][pos];
+        if(e){if(e.L!==curL){body+=`[L:${e.L}] `;curL=e.L}body+=e.t+' | '}
+        else{const tt=effTime(nr[k].i),l=curL.split('/'),n=Math.max(1,Math.round((tt[0]/tt[1])/((+l[0])/(+l[1]))));body+=`z${n} | `}
+      }
+      const fs=firstOf[nr[a].i]&&firstOf[nr[a].i].pos===pos?firstOf[nr[a].i]:null;
+      const ms=nr.slice(a,b+1).map(M=>M.i);
+      const hide=[...new Set(src.flatMap(f=>f.pos===pos?(f.hide||[]):[]))].filter(i=>ms.includes(i));
+      out.push({...f0,id:'vf:'+nr[a].i+':'+pos,at:a===0?'row':'bar',m:nr[a].i,abc:[...head,body.trim()].join('\n'),pu:fs&&a===0?(fs.pu||''):'',hide:hide.length?hide:undefined,_v:1});
+    }
+  }
+  return out;
+}
+function layoutRows(){
   const R=song.rows,bpr=st.mar==='w'?'8':(st.bpr||'');
-  if(!bpr||VW()==='lead'||(showNot()&&(st.frags||[]).some(f=>f.at!=='song')))return R;
-  const hasPk=i=>{const p=(st.pickups||{})[i];return !!(p&&Object.values(p).some(t=>String(t).trim()))};
+  if(!bpr)return R;
+  const hasPk0=i=>{const p=(st.pickups||{})[i];return !!(p&&Object.values(p).some(t=>String(t).trim()))};
+  const puN=new Set(showNot()?(st.frags||[]).filter(f=>f.kind==='abc'&&f.at==='row'&&String(f.pu||'').trim()).map(f=>f.m):[]);
+  const hasPk=i=>hasPk0(i)||puN.has(i); // upptakt (text eller noter): ny rad
   const out=[];
   if(bpr==='4'){ // fyra takter per rad, ny rad vid sektionsmärke eller sidbrytning
     let cur=null;const ms=R.flat();
@@ -2460,22 +2544,25 @@ function viewRows(){
 /* ackord som sticker ut till höger om takten (t.ex. Gm6/D på sista slaget) flyttas in i takten */
 function fitChords(root){
   for(const cell of root.querySelectorAll('.cell')){
-    const chs=[...cell.querySelectorAll('.ch')].filter(c=>c.parentElement===cell.querySelector('.ch').parentElement);if(!chs.length)continue;
+    const first=cell.querySelector('.ch');if(!first)continue;
+    const chs=[...cell.querySelectorAll('.ch')].filter(c=>c.parentElement===first.parentElement);
     const cr=chs[0].parentElement.getBoundingClientRect();if(!cr.width)continue;
-    for(const c of chs){if(c.dataset.l0==null)c.dataset.l0=c.style.left;else{c.style.left=c.dataset.l0;c.style.right=''}}
-    let lim=cr.right-4;
-    { // sista ackordet: räkna med att takten kan bli ~15 % smalare vid utskrift
-      const c=chs[chs.length-1],r=c.getBoundingClientRect(),f=.85;
-      if((r.left-cr.left)*f+r.width>cr.width*f-4){c.style.left='auto';c.style.right='4px';lim=c.getBoundingClientRect().left-2;chs.pop()}
-    }
-    for(let k=chs.length-1;k>=0;k--){
-      const c=chs[k],r=c.getBoundingClientRect(),over=r.right-lim;
-      if(over<=0.5)break;
-      if(false){ // sista ackordet: förankra mot taktens högerkant, så det håller även när utskriften blir smalare
-        c.style.left='auto';c.style.right='4px';lim=c.getBoundingClientRect().left-2;continue}
-      const left=Math.max(0,(r.left-cr.left-over)/cr.width*100);
-      c.style.left=left.toFixed(2)+'%';
-      lim=cr.left+left/100*cr.width-2;
+    for(const c of chs){if(c.dataset.l0==null)c.dataset.l0=c.style.left;else{c.style.left=c.dataset.l0;c.style.right=''}c.style.fontSize='';c.style.transform=''}
+    // 1) får ackorden inte plats bredvid varandra: mindre ackord i just den här takten
+    const avail=cr.width*.85-6,tot=chs.reduce((a,c)=>a+c.getBoundingClientRect().width+3,0);
+    if(tot>avail&&chs.length>1){const k=Math.max(.5,avail/tot);for(const c of chs)c.style.fontSize=(parseFloat(getComputedStyle(c).fontSize)*k).toFixed(1)+'px'}
+    const L=c=>c.getBoundingClientRect().left-cr.left,W=c=>c.getBoundingClientRect().width,setL=(c,x)=>{c.style.right='';c.style.left=(Math.max(0,x)/cr.width*100).toFixed(2)+'%'};
+    // 2) framåt: inget ackord får börja innan det förra har slutat
+    for(let k=1;k<chs.length;k++){const end=L(chs[k-1])+W(chs[k-1])+2;if(L(chs[k])<end)setL(chs[k],end)}
+    // 3) bakåt: sista ackordet ska rymmas i takten (med marginal för smalare utskrift), de före flyttas till vänster vid behov
+    let lim=cr.width-4;
+    { const c=chs[chs.length-1],f=.85;
+      if(L(c)*f+W(c)>cr.width*f-4){c.style.left='auto';c.style.right='4px';lim=L(c)-2}
+      else lim=L(c)+W(c)+0.01; }
+    for(let k=chs.length-2;k>=0;k--){
+      const c=chs[k],over=L(c)+W(c)-lim;
+      if(over>0.5)setL(c,L(c)-over);
+      lim=L(c)-2;
     }
   }
 }
@@ -2486,9 +2573,9 @@ function drawFrags(root,again){
   root._fsig=layoutSig(root);
   root.querySelectorAll('.frag .fa').forEach(el=>{
     const fr=el.parentElement;
-    const f=(st.frags||[]).find(x=>x.id===fr.dataset.fid);
+    const f=FR().find(x=>x.id===fr.dataset.fid);
     if(!f)return;
-    const row=f.at!=='song'?song.rows.find(r=>r[0].i===+fr.dataset.row):null;
+    const row=f.at!=='song'?rowByStart(+fr.dataset.row):null;
     const wb=row?withBars(f,row):null;fr._bt=wb?wb.types:[];
     drawAbc(el,wb?wb.f:f,fr.clientWidth||600,lyricW(f,row));
     if(f.at!=='song'&&f.align!==false&&row)todo.push([fr,f,row]);
@@ -2505,8 +2592,8 @@ function drawFrags(root,again){
   for(const [fr,f,row] of todo){try{alignFrag(fr,f,row)}catch(e){console.warn('align',e)}}
   root._fsig=layoutSig(root);realignLater(root);
   if(hideOn())root.querySelectorAll('.frag:not(.nhid)').forEach(fr=>{
-    const f=(st.frags||[]).find(x=>x.id===fr.dataset.fid);if(!f||!fragHidden(f))return;
-    const row=song.rows.find(r=>r[0].i===+fr.dataset.row);if(row)try{hideBars(fr,f,row)}catch(e){console.warn('hide',e)}
+    const f=FR().find(x=>x.id===fr.dataset.fid);if(!f||!fragHidden(f))return;
+    const row=rowByStart(+fr.dataset.row);if(row)try{hideBars(fr,f,row)}catch(e){console.warn('hide',e)}
   });
 }
 function hideBars(fr,f,row){
@@ -2699,10 +2786,12 @@ let fEdit=null,lastBar=0;
 sheet.addEventListener('focusin',e=>{const c=e.target.closest('.lc');if(c)lastBar=+c.dataset.m});
 sheet.addEventListener('click',e=>{
   const hb=e.target.closest('.nHide,.nShow');
+  if(hb&&VF){e.stopPropagation();return toast('To hide or show notation, set Display → Bars per row to “As charted”.',5000)}
   if(hb){e.stopPropagation();const f=(st.frags||[]).find(x=>x.id===hb.dataset.fid);if(!f)return;snap();
     if(hb.classList.contains('nHide')){f.hide=fragMeasures(f);toast('Notation hidden in this view. The lead sheet still shows it.')}else{delete f.hide;toast('Notation shown again.')}
     save();render();return}
   const fr=e.target.closest('.frag');if(!fr||fr.classList.contains('nhid')||!EDIT())return;
+  if(VF)return toast('To edit the notation, set Display → Bars per row to “As charted”.',5000);
   const f=(st.frags||[]).find(x=>x.id===fr.dataset.fid);if(f)openFrag(f);
 });
 function openFrag(f){
@@ -3086,7 +3175,7 @@ $('#lOk').onclick=()=>{
 /* inställningar */
 const bind=(id,k,num)=>$(id).addEventListener('input',e=>{if(!st)return;st[k]=num?+e.target.value:e.target.checked;
   if(k==='verses'){st.verses=Math.max(1,Math.min(8,st.verses||1))}
-  if(['cs','ls','gap','ns'].includes(k)){const r=sheet.style;r.setProperty('--'+k,st[k]+'px');if(k==='ls')sizeGutter();if(k==='cs')fit();
+  if(['cs','ls','gap','ns'].includes(k)){const r=sheet.style;r.setProperty('--'+k,st[k]+'px');if(k==='cs'||k==='ls')r.setProperty('--'+k+'b',st[k]+'px');if(k==='ls')sizeGutter();if(k==='cs')fit();
     // noter och lead sheet-text är ritade i pixlar: rita om när storlekarna har ändrats
     if((k==='ls'||k==='cs')&&showNot()&&(st.frags||[]).some(f=>f.kind==='abc')){clearTimeout(window._rsT);window._rsT=setTimeout(()=>render(),120)}}
   else render();
@@ -3103,7 +3192,7 @@ $('#sView').addEventListener('change',e=>{if(!st)return;
 $('#sView').title='Lead sheet is available when every row has notation (♪ Notation…).';
 $('#sCn').addEventListener('change',e=>{if(!st)return;st.cn=e.target.value;render();save()});
 $('#sMar').addEventListener('change',e=>{if(!st)return;st.mar=e.target.value;render();save()});
-$('#sBpr').addEventListener('change',e=>{if(!st)return;st.bpr=e.target.value;render();save();if(st.bpr&&song&&viewRows()===song.rows)toast('Bars per row works in views without notation lines – e.g. Synced lyrics or Chords only. The lead sheet keeps its own layout.',6000)});
+$('#sBpr').addEventListener('change',e=>{if(!st)return;st.bpr=e.target.value;render();save()});
 $('#sFsz').addEventListener('input',e=>{if(!st)return;st.fsz=+e.target.value;render();save()});
 /* klistra in vers */
 $('#bPaste').onclick=()=>{
@@ -3379,11 +3468,12 @@ function mixApply(){
   PL.bus.mst.gain.setTargetAtTime(chGain('mst'),t,.02);
   for(const [k] of CH)if(k!=='mst')PL.bus.ch[k].gain.setTargetAtTime(chGain(k),t,.02);
 }
-const GROOVES={swing:'Swing',ballad:'Ballad',pop:'Pop / rock',bossa:'Bossa nova',waltz:'Jazz waltz'};
+const GROOVES={swing:'Swing',ballad:'Ballad',sballad:'Ballad – swing',pop:'Pop / rock',bossa:'Bossa nova',waltz:'Jazz waltz'};
 function defGroove(){
-  const t=((song&&song.style)||'')+' '+((st&&st.style)||'');
+  const t=((song&&song.style)||'')+' '+((st&&st.style)||'')+' '+((song&&song.pstyle)||'');
   const ts=(song.measures[0]&&song.measures[0].time)||[4,4];
   if(ts[0]===3)return 'waltz';
+  if(/slow swing|swing ballad|ballad.{0,12}swing/i.test(t))return 'sballad';
   if(/ballad|slow/i.test(t))return 'ballad';
   if(/bossa|latin|samba|bolero|tango|rumba/i.test(t))return 'bossa';
   if(/pop|rock|funk|soul|r&b|disco|reggae|country/i.test(t))return 'pop';
@@ -3392,7 +3482,8 @@ function defGroove(){
 function defBpm(g){
   const txt=[(st&&st.style)||'',...Object.values((st&&st.lyrics)||{}).map(L=>L&&L.n||'')].join(' ');
   const m=/(?:♩|=)\s*=?\s*(\d{2,3})/.exec(txt);if(m)return +m[1];
-  return {swing:140,ballad:72,pop:100,bossa:132,waltz:150}[g]||110;
+  if(song&&song.bpm)return song.bpm; // tempot från iReal Pro-filen
+  return {swing:140,ballad:72,sballad:76,pop:100,bossa:132,waltz:150}[g]||110;
 }
 /* ackord -> tonhöjder */
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -3448,11 +3539,27 @@ function timeline(){
   return out;
 }
 /* ljud */
+/* iPhone/iPad: Safari tystar webbljud när ringknappen står på ljudlöst – gör om sessionen till "uppspelning" */
+let iosKeep=null;
+function iosAudioUnlock(){
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  if(!IOS||navigator.audioSession)return;
+  try{
+    if(!iosKeep){ // en tyst WAV-slinga i ett <audio>-element (äldre iOS)
+      const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      for(let i=0;i<n;i++)v.setUint8(44+i,128);
+      iosKeep=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));iosKeep.loop=true;iosKeep.setAttribute('playsinline','');
+    }
+    const p=iosKeep.play();if(p&&p.catch)p.catch(()=>{});
+  }catch(e){}
+}
 function plCtx(){
+  iosAudioUnlock();
   if(!PL.ctx){const C=window.AudioContext||window.webkitAudioContext;PL.ctx=new C();
     const ctx=PL.ctx;plBus();
     const n=ctx.sampleRate*1.5,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;PL.noise=buf;}
-  if(PL.ctx.state==='suspended')PL.ctx.resume();
+  if(PL.ctx.state!=='running'){const p=PL.ctx.resume();if(p&&p.catch)p.catch(()=>{})} // även 'interrupted' (samtal, appbyte)
   return PL.ctx;
 }
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -3587,6 +3694,19 @@ function barEvents(bar,next,g,swing,barNo){
     for(let x=0;x<beats;x+=.5)D(x,'hat',x%1?.35:.5);
     D(0,'kick',.6);if(beats>=4)D(2,'brush',.8);
     for(const a of changes)if(a>0&&Math.abs(a-2)>.01)B(a,rt(a),Math.max(.5,beats-a-.1));
+  }else if(g==='sballad'){ // långsam swing: bas i halvnoter (ibland gående), kvastar, svängda åttondelar i kompet
+    const half=!changes.some(a=>Math.abs(a-2)<.01);
+    B(0,rt(0),beats>=4?1.9:beats-.1,1);
+    if(beats>=4){
+      if(barNo%4===3){B(1,third(1),.9,.75);B(2,half?fifth(2):rt(2),.9,.8);const nr=nextRoot();B(3,nr!=null?(nr+1)%12:fifth(3),.9,.75)} // var fjärde takt: gående
+      else B(2,half?fifth(2):rt(2),1.9,.85);
+    }
+    for(const a of changes)if(a>0&&Math.abs(a-2)>.01)B(a,rt(a),Math.max(.5,beats-a-.1));
+    for(const h of bar.chords){if(h.ci&&!h.ci.nc){const end=(bar.chords.find(x=>x.at>h.at+.01)||{at:beats}).at;P(h.at,Math.max(.5,end-h.at)-.1,.7)}}
+    if(half&&beats>=4){if(barNo%2)P(1.5,.6,.5);else P(3.5,.45,.45)}
+    for(let x=0;x<beats;x+=.5)D(x,'hat',x%1?.28:.38); // kvastsvep
+    for(let k=1;k<beats;k+=2)D(k,'brush',.75);
+    D(0,'kick',.35);for(let k=1;k<beats;k+=2)D(k,'pedal',.45);
   }else if(g==='pop'){
     for(let x=0;x<beats;x+=.5){D(x,'hat',x%1?.45:.7);B(x,changes.some(a=>Math.abs(a-x)<.01)||x===0?rt(x):rt(x),.42,x%2===0?1:.7)}
     D(0,'kick',1);if(beats>=4){D(2,'kick',.9);D(2.5,'kick',.6);D(1,'snare',1);D(3,'snare',1)}else D(1,'snare',1);
@@ -3609,7 +3729,7 @@ function plBuild(){
   tl.forEach((bar,i)=>{
     ev.push({t:cnt+bar.b,k:'bar',mi:bar.mi});
     for(const e of mel[bar.mi]||[])if(cnt+bar.b+e.x>=0)ev.push({t:cnt+bar.b+e.x,k:'m',n:e.n,d:e.d,v:1});
-    for(const e of barEvents(bar,tl[i+1],g,g==='swing'||g==='waltz',i))ev.push({...e,t:cnt+bar.b+e.x});
+    for(const e of barEvents(bar,tl[i+1],g,g==='swing'||g==='waltz'||g==='sballad',i))ev.push({...e,t:cnt+bar.b+e.x});
   });
   const endB=cnt+(tl.length?tl[tl.length-1].b+tl[tl.length-1].beats:0);
   ev.push({t:endB,k:'end'});
@@ -3646,6 +3766,7 @@ function plStart(){
   $('#bPlay').textContent='■ Stop';$('#bPlay').classList.add('on');$('#fsPlay').textContent='■';
 }
 function plStop(){
+  if(iosKeep)setTimeout(()=>{if(!PL.on&&!PL.frag)try{iosKeep.pause()}catch(e){}},800);
   if(PL.timer)clearInterval(PL.timer);PL.timer=null;for(const h of PL.hl)clearTimeout(h);PL.hl=[];
   if(PL.on&&PL.ctx){ // tysta det som redan ligger i kö
     const ctx=PL.ctx,old=PL.bus;old.mst.gain.cancelScheduledValues(ctx.currentTime);old.mst.gain.setValueAtTime(old.mst.gain.value,ctx.currentTime);old.mst.gain.linearRampToValueAtTime(0,ctx.currentTime+.08);
@@ -3658,11 +3779,12 @@ function plStop(){
 }
 function plSync(){ // visa låtens groove/tempo i kontrollerna
   if(!st||!song)return;
-  const g=st.groove||defGroove();$('#pStyle').value=g;$('#pBpm').value=st.bpm||defBpm(g);mixNote();
+  const g=st.groove||defGroove();$('#pStyle').value=g;$('#pBpm').value=(SL&&SL.bpm)||st.bpm||defBpm(g);$('#pBpm').title=SL&&SL.bpm?'Tempo set in the setlist':'';mixNote();
 }
 $('#bPlay').onclick=$('#fsPlay').onclick=()=>PL.on?plStop():plStart();
 $('#pStyle').onchange=e=>{st.groove=e.target.value;if(!st.bpm)$('#pBpm').value=defBpm(st.groove);save();if(PL.on)plStart()};
-$('#pBpm').onchange=e=>{const v=Math.max(30,Math.min(320,+e.target.value||100));e.target.value=v;st.bpm=v;save();
+$('#pBpm').onchange=e=>{const v=Math.max(30,Math.min(320,+e.target.value||100));e.target.value=v;
+  if(SL&&SL.bpm){const S=LIB.sets[SL.set],it=S&&S.items[SL.i];SL.bpm=v;if(it){it.bpm=v;putSet(S);renderLib()}}else{st.bpm=v;save()}
   if(PL.on&&PL.ctx){const now=PL.ctx.currentTime;PL.anchorB=plBeatAt(now);PL.anchorT=now;PL.bpm=v}};
 /* mixerpanelen */
 function mixUI(){

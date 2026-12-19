@@ -1438,7 +1438,7 @@ async function openFile(f){
     const text=await fileText(f);
     if(/\.json$/i.test(f.name)||text.trim().startsWith('{')){
       const p=JSON.parse(text);
-      if(p.app==='realbook-library'){importLibrary(p);return}
+      if(p.app==='realbook-library'){await importLibrary(p);return}
       if(!p.xml) throw new Error('The project file contains no music.');
       loadXML(p.xml,p.state,p.song||0);save();
       toast('Project opened.');
@@ -1453,7 +1453,7 @@ async function openFile(f){
         toast(`Added ${n} new songs from the playlist to the library.`,4000);
       }else loadXML(text);
     }
-  }catch(err){toast(err.message||String(err),5000)}
+  }catch(err){ask('Could not open '+f.name,(err&&(err.name?err.name+': ':'')+(err.message||''))||String(err),{ok:'OK',no:'Close'})}
 }
 /* ackorden ändrade i iReal Pro: uppdatera låten i biblioteket men behåll texter och noter */
 const irSrc=sg=>(sg.book?'irealbook://':'irealb://')+encodeURIComponent(sg.raw).replace(/'/g,'%27');
@@ -1484,7 +1484,12 @@ async function offerChordUpdates(ir){
   return cand.map(c=>c.r.id);
 }
 $('#songSel').addEventListener('change',e=>{try{loadXML(xmlText,null,+e.target.value)}catch(err){toast(err.message,5000)}});
-$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value=''});
+/* filväljaren: töm inte fältet förrän filen är läst (iPad kan annars tappa filen), lyssna på både change och input */
+let filePickBusy=null;
+function onFilePick(e){const inp=e.target,f=inp.files&&inp.files[0];if(!f||filePickBusy===f)return;filePickBusy=f;
+  toast('Reading '+f.name+'…',8000);
+  openFile(f).finally(()=>{filePickBusy=null;try{inp.value=''}catch(_){}})}
+$('#file').addEventListener('change',onFilePick);$('#file').addEventListener('input',onFilePick);
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();sheet.classList.add('drag')}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();sheet.classList.remove('drag')}));
 document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)openFile(f)});
@@ -2646,7 +2651,14 @@ async function readMXL(buf){
   if(!x)throw new Error('No MusicXML found inside the .mxl file.');
   return x;
 }
-async function fileText(f){return /\.mxl$/i.test(f.name)?readMXL(await f.arrayBuffer()):f.text()}
+function readerText(f,bin){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error||new Error('Could not read the file.'));bin?r.readAsArrayBuffer(f):r.readAsText(f)})}
+async function fileText(f){
+  const slow=setTimeout(()=>toast('Still reading '+f.name+'… If the file is in iCloud, open it once in the Files app so it downloads, then try again.',9000),6000);
+  try{
+    if(/\.mxl$/i.test(f.name)){let b;try{b=await f.arrayBuffer()}catch(e){b=await readerText(f,true)}return readMXL(b)}
+    try{return await f.text()}catch(e){return await readerText(f)}
+  }finally{clearTimeout(slow)}
+}
 
 /* ================= Spelordning (repriser, voltor, D.S./D.C.) ================= */
 function playOrder(sg){

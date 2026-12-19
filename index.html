@@ -456,7 +456,8 @@ body.fs .frag:hover{outline:none}
     <div class="grp">
       <span class="set">Chord names <select id="sCn"><option value="jazz">Jazz: C–7 C△7 Cø7</option><option value="std">Standard: Cm7 Cmaj7 Cm7♭5</option></select></span>
       <label class="set"><input type="checkbox" id="sH"> H for B</label>
-      <span class="set">Margins <select id="sMar"><option value="n">Normal</option><option value="s">Narrow</option><option value="m">Minimum</option><option value="w">Minimum, 8 bars per row</option></select></span>
+      <span class="set">Margins <select id="sMar"><option value="n">Normal</option><option value="s">Narrow</option><option value="m">Minimum</option></select></span>
+      <span class="set">Bars per row <select id="sBpr"><option value="">As charted</option><option value="2">2 – larger bars</option><option value="8">8 – compact</option></select></span>
       <span class="set">Verses <input type="number" id="sVerses" min="1" max="8" value="2"></span>
     </div>
     <div class="grp">
@@ -1423,7 +1424,7 @@ function loadXML(text,state,idx,forceId){
   key=forceId||freeId(songId(song),srcStr);
   let saved=null;
   if(!state){saved=LIB.songs[key]&&LIB.songs[key].state;if(!saved){try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}}}
-  st=Object.assign(defaults(),{title:cleanTitle(song.title),style:song.style?'('+song.style+')':'',composer:song.composer},saved||state||{});
+  st=Object.assign(defaults(),{title:cleanTitle(song.title),style:song.style?'('+song.style+')':'',composer:song.composer},saved||state||{});if(st.mar==='w'){st.mar='m';st.bpr='8'}
   syncControls();render();
   hist=[JSON.stringify(st)];hi=0;undoBtns();
   curId=key;
@@ -1432,7 +1433,7 @@ function loadXML(text,state,idx,forceId){
   if(saved) toast('Your saved lyrics for this song were loaded.');
 }
 function syncControls(){
-  $('#sNt').checked=st.nt;$('#sView').value=VW();$('#sCv').checked=!!st.cv;$('#sFsz').value=st.fsz||.8;$('#sNs').value=st.ns||13;$('#sCn').value=st.cn||'jazz';$('#sH').checked=!!st.hb;$('#sMar').value=st.mar||'n';if(song)buildKeys();if(song&&typeof plSync==='function')plSync();
+  $('#sNt').checked=st.nt;$('#sView').value=VW();$('#sCv').checked=!!st.cv;$('#sFsz').value=st.fsz||.8;$('#sNs').value=st.ns||13;$('#sCn').value=st.cn||'jazz';$('#sH').checked=!!st.hb;$('#sMar').value=st.mar==='w'?'m':(st.mar||'n');$('#sBpr').value=st.mar==='w'?'8':(st.bpr||'');if(song)buildKeys();if(song&&typeof plSync==='function')plSync();
   $('#sVerses').value=st.verses;$('#sCs').value=st.cs;$('#sLs').value=st.ls;$('#sGap').value=st.gap;
   $('#sNum').checked=st.num;$('#sPu').checked=st.pu;$('#sRep').checked=st.rep;$('#sHide').checked=st.hide;
 }
@@ -1968,7 +1969,7 @@ function printSet(S){
       if(it.type==='break') continue;
       const r=LIB.songs[it.songId];n++;
       song=parseSrc(r.src);
-      st=Object.assign(defaults(),{title:cleanTitle(song.title),style:song.style?'('+song.style+')':'',composer:song.composer},r.state||{});
+      st=Object.assign(defaults(),{title:cleanTitle(song.title),style:song.style?'('+song.style+')':'',composer:song.composer},r.state||{});if(st.mar==='w'){st.mar='m';st.bpr='8'}
       if(it.key) st.key=it.key;
       if(!st.key||!keyInfo(st.key)) st.key=song.key;
       const pg=document.createElement('section');pg.className='pg';
@@ -2218,10 +2219,21 @@ function drawAbc(el,f,width,extra='',more=null){
 }
 /* "Minimum, 8 bars per row": två rader i schemat blir en (inte i lead sheet / med notrader, upptakter eller sidbrytningar mitt i) */
 function viewRows(){
-  const R=song.rows;
-  if(st.mar!=='w'||VW()==='lead'||(showNot()&&(st.frags||[]).some(f=>f.at!=='song')))return R;
+  const R=song.rows,bpr=st.mar==='w'?'8':(st.bpr||'');
+  if(!bpr||VW()==='lead'||(showNot()&&(st.frags||[]).some(f=>f.at!=='song')))return R;
   const hasPk=i=>{const p=(st.pickups||{})[i];return !!(p&&Object.values(p).some(t=>String(t).trim()))};
   const out=[];
+  if(bpr==='2'){ // två takter per rad: dela varje rad i bitar om två takter, med samma taktbredd som förut
+    for(const a of R){
+      for(let k=0;k<a.length;k+=2){
+        const ch=a.slice(k,k+2),c0=ch[0].col,last=ch[ch.length-1];
+        const m=ch.map(M=>({...M,col:M.col-c0}));
+        m.units=Math.max(last.col+(last.span||1)-c0,Math.round(a.units/2));
+        m.spacer=k?0:a.spacer;m.h2=true;out.push(m);
+      }
+    }
+    return out;
+  }
   for(let k=0;k<R.length;k++){
     const a=R[k],b=R[k+1];
     if(!b||hasPk(b[0].i)||(st.pb||[]).includes(b[0].i)){out.push(a);continue}
@@ -2876,6 +2888,7 @@ $('#sView').addEventListener('change',e=>{if(!st)return;
 $('#sView').title='Lead sheet is available when every row has notation (♪ Notation…).';
 $('#sCn').addEventListener('change',e=>{if(!st)return;st.cn=e.target.value;render();save()});
 $('#sMar').addEventListener('change',e=>{if(!st)return;st.mar=e.target.value;render();save()});
+$('#sBpr').addEventListener('change',e=>{if(!st)return;st.bpr=e.target.value;render();save();if(st.bpr&&song&&viewRows()===song.rows)toast('Bars per row works in views without notation lines – e.g. Synced lyrics or Chords only. The lead sheet keeps its own layout.',6000)});
 $('#sFsz').addEventListener('input',e=>{if(!st)return;st.fsz=+e.target.value;render();save()});
 /* klistra in vers */
 $('#bPaste').onclick=()=>{

@@ -140,6 +140,8 @@ header.hd{margin-bottom:calc(var(--gap) + var(--cs)*.4)}
 .mk,.dir{position:absolute;bottom:calc(100% + 3px);display:flex;align-items:flex-end;gap:5px;z-index:3;background:#fff;white-space:nowrap}
 .mk{left:-3px;padding-right:3px}
 .dir{right:0;padding-left:3px;font:italic 600 max(var(--ls),calc(var(--cs)*.42),12px)/1.1 var(--text-font)}
+.bn{position:absolute;left:4px;top:-4px;font:500 max(10px,calc(var(--cs)*.33))/1 var(--text-font);color:#8a8a8a;z-index:2;pointer-events:none}
+.cell.rs .bn{left:17px}
 .reh{background:var(--ink);color:#fff;font:700 max(calc(var(--cs)*.56),14px)/1 var(--chord-font);padding:.1em .2em}
 .sym{display:block;height:max(calc(var(--cs)*.85),22px);width:auto}
 .end{position:absolute;left:0;right:0;top:min(calc(var(--cs)*-.5),-15px);height:calc(var(--cs)*.6);border-top:1.6px solid var(--ink);pointer-events:none}
@@ -304,6 +306,29 @@ body.libOn #lib{transform:none}
 .cover .order li span{font-weight:600}
 .cover .order li em{font-style:normal;color:#555;margin-left:.6em;font-size:.8em}
 /* ---------- dialog ---------- */
+#ydlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#ydlg.on{display:flex}
+#ydlg .box{background:#fff;border-radius:10px;padding:18px;width:min(900px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#ydlg h3{margin:0;font:700 20px var(--chord-font)}
+#ydlg .frow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#ydlg select,#ydlg input[type=number]{font-size:15px;padding:6px;border:1px solid #bbb;border-radius:6px}
+#ydlg button{font:600 14px var(--text-font);border:0;border-radius:6px;padding:9px 14px;cursor:pointer;background:#e5e2dc}
+#ydlg button.pri{background:#e8b33a}
+#ydlg .hint{font-size:13px;color:#555;margin:0}
+#ydlg .act{display:flex;gap:8px;align-items:center;margin-top:8px}
+#ydlg .ybar{position:sticky;top:-18px;background:#fff;padding:6px 0;z-index:2;border-bottom:1px solid #eee}
+#yNext{font:700 17px var(--text-font)}#yNext .yc{font-weight:600;color:#8a6d1c;margin-left:8px}
+#yWords{font:19px/2.3 var(--text-font);user-select:none;-webkit-user-select:none}
+#yWords .yl{min-height:1em}
+#yWords .ylab{font-weight:700;color:#777;font-size:14px}
+#yWords .yw{cursor:pointer;border-radius:4px;padding:2px 1px}
+#yWords .yw:hover{background:#fde9b8}
+#yWords .b0{background:#eef4fb}#yWords .b1{background:#fbf1e3}
+#yWords .ym{position:relative;font:700 11px var(--text-font);color:#fff;background:#1d1d1f;border-radius:4px;padding:1px 4px;margin-right:3px;vertical-align:3px}
+#yWords .ym.sk{background:#aaa}
+#lyMove{position:absolute;z-index:65;display:flex;gap:4px}
+#lyMove[hidden]{display:none}
+#lyMove button{font:600 13px var(--text-font);border:0;border-radius:6px;padding:0 10px;height:30px;background:#1d1d1f;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #ldlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 #ldlg.on{display:flex}
 #ldlg .box{background:#fff;border-radius:10px;padding:18px;width:min(900px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
@@ -467,9 +492,10 @@ body.fs .frag:hover{outline:none}
   </div>
   <div class="pnl" id="pnEdit" hidden>
     <button id="bSave">Save project</button>
-    <button id="bPaste">Paste lyrics…</button>
     <button id="bFrag">♪ Notation…</button>
     <button id="bLyr">Import lyrics…</button>
+    <button id="bPaste">Paste lyrics…</button>
+    <button id="bSync" title="Put a lyrics text into the bars by clicking the first word of each bar">✍ Sync lyrics…</button>
     <span class="hint" style="font-size:12px;color:#bbb">Edit mode: click a chord slot to type a chord (Tab = next slot). Click a bar to select it.</span>
     <div class="grp" id="barTools" style="flex-basis:100%">
       <span class="set" id="btLbl" style="min-width:58px">No bar</span>
@@ -480,14 +506,20 @@ body.fs .frag:hover{outline:none}
       <span class="set">Key signature <select id="btS"><option value="">–</option></select></span>
       <button id="btClr">Clear chords</button><button id="btReset">Reset bar</button><span class="sep"></span><button id="btInsB" title="Insert an empty bar before the selected bar">＋ Before</button><button id="btInsA" title="Insert an empty bar after the selected bar">＋ After</button><button id="btDup" title="Insert a copy of the selected bar (chords only) after it">Duplicate</button><button id="btDel" title="Delete the selected bar">Delete bar</button>
     </div>
+    <div class="grp" id="barTools2" style="flex-basis:100%">
+      <span class="set">Section <input id="btReh" list="rehList" style="width:72px;height:30px;border:0;border-radius:6px;padding:0 6px;box-sizing:border-box" placeholder="A, B …"><datalist id="rehList"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>Intro</option><option>Verse</option><option>Chorus</option><option>Bridge</option><option>Outro</option></datalist></span>
+      <span class="set">Signs &amp; jumps <select id="btSig" style="max-width:230px"></select></span>
+      <span class="set">Ending <select id="btEnd"><option value="">–</option><option value="1">1.</option><option value="2">2.</option><option value="3">3.</option><option value="1,2">1.2.</option><option value="stop">ends here</option></select></span>
+
+    </div>
   </div>
   <div class="pnl" id="pnDisp" hidden>
     <div class="grp">
       <span class="set">Chord names <select id="sCn"><option value="jazz">Jazz: C–7 C△7 Cø7</option><option value="std">Standard: Cm7 Cmaj7 Cm7♭5</option></select></span>
-      <label class="set"><input type="checkbox" id="sH"> H for B</label>
       <span class="set">Margins <select id="sMar"><option value="n">Normal</option><option value="s">Narrow</option><option value="m">Minimum</option></select></span>
       <span class="set">Bars per row <select id="sBpr"><option value="">As charted</option><option value="2">2 – larger bars</option><option value="4">4 – normal</option><option value="8">8 – compact</option></select></span>
       <span class="set">Verses <input type="number" id="sVerses" min="1" max="8" value="2"></span>
+      <label class="set"><input type="checkbox" id="sH"> H for B</label>
     </div>
     <div class="grp">
       <span class="set">Chord size <input type="range" id="sCs" min="18" max="44" value="30"></span>
@@ -500,6 +532,7 @@ body.fs .frag:hover{outline:none}
       <label class="set"><input type="checkbox" id="sNt" checked> Notes line</label>
       <label class="set"><input type="checkbox" id="sPu"> Pickup</label>
       <label class="set"><input type="checkbox" id="sNum" checked> Verse numbers</label>
+      <label class="set"><input type="checkbox" id="sBn" checked> Bar numbers</label>
       <label class="set"><input type="checkbox" id="sCv"> Color verses</label>
       <label class="set"><input type="checkbox" id="sRep" checked> % signs</label>
       <label class="set"><input type="checkbox" id="sHide" checked> Hide empty lines when printing</label>
@@ -576,6 +609,24 @@ body.fs .frag:hover{outline:none}
     <button id="fCancel">Cancel</button><button id="fOk" class="pri">Save</button>
   </div>
 </div></div>
+<div id="ydlg" class="dlg2"><div class="box">
+  <h3>Sync text by clicking</h3>
+  <div id="ySetup">
+    <div class="frow"><label>Verse <select id="yV"></select></label><label>Start at bar <input id="yStart" type="number" min="1" value="1" style="width:70px"></label>
+      <label><input type="checkbox" id="yRepl" checked> Replace the verse’s text in the bars you mark</label></div>
+    <p class="hint">Paste or edit the text (one line per lyric line; a line like {Chorus} or [Verse 2] becomes a section label).</p>
+    <textarea id="yText" rows="12" style="width:100%;box-sizing:border-box;font:15px/1.5 var(--text-font);padding:8px;border:1px solid #bbb;border-radius:6px"></textarea>
+    <div class="act"><span class="hint" style="flex:1">Next: click the word where each bar begins.</span><button id="yCancel">Cancel</button><button id="yGo" class="pri">Start</button></div>
+  </div>
+  <div id="yRun" hidden>
+    <div class="frow ybar"><b id="yNext"></b><span style="flex:1"></span>
+      <label title="Click inside a word to split it into syllables, e.g. riv|er"><input type="checkbox" id="ySplit"> ✂ Split words</label>
+      <button id="ySkip" title="This bar has no text in this verse">Skip bar</button><button id="yUndo">↶ Undo</button></div>
+    <div id="yWords"></div>
+    <div class="act"><span class="hint" style="flex:1" id="yInfo"></span><button id="yBack">Back</button><button id="yDone" class="pri">Done</button></div>
+  </div>
+</div></div>
+<div id="lyMove" hidden><button data-d="-1" title="Move the first word to the bar before (Alt+←)">◀ word</button><button data-d="1" title="Move the last word to the next bar (Alt+→)">word ▶</button></div>
 <div id="ldlg" class="dlg2"><div class="box">
   <h3>Import lyrics from MusicXML</h3>
   <div class="frow"><label class="btn2">Choose file…<input type="file" id="lPick" accept=".musicxml,.xml,.mxl" hidden></label><b id="lFile"></b></div>
@@ -1129,6 +1180,7 @@ function render(target=sheet){
       if(M.end) h+=`<span class="end${M.end.s?' s':''}${M.end.e?' e':''}">${M.end.label?`<span>${esc(M.end.label)}</span>`:''}</span>`;
       const L=[],R=[];
       if(M.reh) L.push(`<span class="reh">${esc(M.reh)}</span>`);
+      else if(st.bn!==false&&VW()!=='lead') h+=`<span class="bn">${M.i+1}</span>`;
       if(M.keyCh) L.push(`<span class="kch">${esc(keyMark(M.keyCh))}</span>`);
       for(const d of M.dirs){const x=d.k==='segno'?SEGNO:d.k==='coda'?CODA:`<span class="wd">${esc(d.t)}</span>`;(d.side==='l'?L:R).push(x)}
       if(L.length) h+=`<span class="mk">${L.join('')}</span>`;
@@ -1351,6 +1403,7 @@ sheet.addEventListener('focusout',e=>{
 });
 function updEmpty(line){line.classList.toggle('empty',![...line.querySelectorAll('.lc,.pk')].some(c=>c.textContent.trim()))}
 /* ===== redigering: ackord, taktstreck, taktart och tonart sparas i st.ed ovanpå originalfilen ===== */
+const JUMP_RX=/D\.\s?[SC]\.|\bfine\b/i;
 const EDIT=()=>document.body.classList.contains('edit')&&!document.body.classList.contains('fs');
 let selBar=null;
 function cloneSong(s0){
@@ -1364,7 +1417,7 @@ function applyEd(){
   if(!Object.keys(E).length&&!OPS.length){song=song0;return}
   song=cloneSong(song0);
   if(OPS.length)applyOps(song,OPS);
-  const ms=song.measures;
+  const ms=song.measures;let reEnd=false;
   for(const [i,e] of Object.entries(E)){
     const M=ms[+i];if(!M||!e)continue;
     if(e.ch){M.repSign=0;M.chords=Object.entries(e.ch).map(([k,t])=>({slot:+k,f:+k/(e.n||4),p:parseChordText(t)})).filter(c=>c.p).sort((a,b)=>a.f-b.f)}
@@ -1373,13 +1426,20 @@ function applyEd(){
     if('br' in e){M.repEnd=e.br==='}';M.right=e.br===']'?'light-light':e.br==='Z'?'light-heavy':null}
     if(e.key)M.keyCh=e.key;
     if(e.ks)M.ks=e.ks;
+    if('reh' in e)M.reh=e.reh||'';
+    if('segno' in e){M.dirs=M.dirs.filter(d=>d.k!=='segno');if(e.segno)M.dirs.push({k:'segno',side:'l'})}
+    if('coda' in e){M.dirs=M.dirs.filter(d=>d.k!=='coda');if(e.coda)M.dirs.push({k:'coda',side:e.coda})}
+    if('jump' in e){M.dirs=M.dirs.filter(d=>!(d.k==='words'&&JUMP_RX.test(d.t)));if(e.jump)M.dirs.push({k:'words',t:e.jump,side:'r'})}
+    if('end' in e){M.endings=e.end==='stop'?[{type:'stop'}]:e.end?[{num:e.end.split(',')[0],type:'start',label:e.end.split(',').join('.')+'.'}]:[];reEnd=true}
   }
+  if(reEnd){ms.forEach(M=>{delete M.end});try{markEndings(ms,song.rows)}catch(e){}}
   if(!ms[0].time)ms[0].time=[4,4];
 }
 /* infoga / ta bort takter: st.ops = [{op:'ins',at,side:'b'|'a'},{op:'del',at}] – at räknas efter tidigare steg */
 function applyOps(sg,OPS){
   const ms=sg.measures;let rows=sg.rows;
-  const recol=r=>{if(!r.length)return;let c=r[0].col;for(const M of r){M.col=c;c+=M.span||4}r.units=Math.max(r.units,c)};
+  rows.forEach(r=>{r.u0=r.units}); // radens ursprungliga bredd: växer vid infogning, krymper tillbaka vid borttagning
+  const recol=r=>{if(!r.length)return;let c=r[0].col;for(const M of r){M.col=c;c+=M.span||4}r.units=Math.max(r.u0,c)};
   for(const o of OPS){
     if(o.op==='ins'){
       const nb=o.side==='a'?ms[o.at-1]:ms[o.at];if(!nb)continue;
@@ -1556,7 +1616,7 @@ function loadXML(text,state,idx,forceId){
 function syncControls(){
   $('#sNt').checked=st.nt;$('#sView').value=VW();$('#sCv').checked=!!st.cv;$('#sFsz').value=st.fsz||.8;$('#sNs').value=st.ns||13;$('#sCn').value=st.cn||'jazz';$('#sH').checked=!!st.hb;$('#sMar').value=st.mar==='w'?'m':(st.mar||'n');$('#sBpr').value=st.mar==='w'?'8':(st.bpr||'');if(song)buildKeys();if(song&&typeof plSync==='function')plSync();
   $('#sVerses').value=st.verses;$('#sCs').value=st.cs;$('#sLs').value=st.ls;$('#sGap').value=st.gap;
-  $('#sNum').checked=st.num;$('#sPu').checked=st.pu;$('#sRep').checked=st.rep;$('#sHide').checked=st.hide;
+  $('#sNum').checked=st.num;$('#sBn').checked=st.bn!==false;$('#sPu').checked=st.pu;$('#sRep').checked=st.rep;$('#sHide').checked=st.hide;
 }
 async function openFile(f){
   SL=null;
@@ -2390,8 +2450,10 @@ function viewRows(){
   for(let k=0;k<R.length;k++){
     const a=R[k],b=R[k+1];
     if(!b||hasPk(b[0].i)||(st.pb||[]).includes(b[0].i)){out.push(a);continue}
-    const off=a.units,m=[...a,...b.map(M=>({...M,col:M.col+off}))];
-    m.units=a.units+b.units;m.spacer=a.spacer;m.w8=true;out.push(m);k++;
+    const used=r=>{const l=r[r.length-1];return l.col+(l.span||1)};
+    const off=used(a),m=[...a,...b.map(M=>({...M,col:M.col+off}))];
+    m.units=Math.max(a.units+b.units,off+used(b)); // samma taktbredd som övriga rader; ev. tom plats hamnar sist
+    m.spacer=a.spacer;m.w8=true;out.push(m);k++;
   }
   return out;
 }
@@ -3030,7 +3092,7 @@ const bind=(id,k,num)=>$(id).addEventListener('input',e=>{if(!st)return;st[k]=nu
   else render();
   save()});
 bind('#sNs','ns',1);bind('#sH','hb');bind('#sVerses','verses',1);bind('#sCs','cs',1);bind('#sLs','ls',1);bind('#sGap','gap',1);
-bind('#sNt','nt');bind('#sCv','cv');bind('#sNum','num');bind('#sPu','pu');bind('#sRep','rep');bind('#sHide','hide');
+bind('#sNt','nt');bind('#sCv','cv');bind('#sNum','num');bind('#sBn','bn');bind('#sPu','pu');bind('#sRep','rep');bind('#sHide','hide');
 
 $('#sKey').addEventListener('change',e=>{if(!st)return;
   if(SL){const S=LIB.sets[SL.set],it=S&&S.items[SL.i];SL.key=e.target.value;if(it){it.key=SL.key===st.key?'':SL.key;putSet(S);renderLib()}render();return}
@@ -3216,7 +3278,8 @@ function setFS(on){
   if(on){document.body.classList.remove('libOn');document.activeElement?.blur()}
   try{
     const d=document,el=d.documentElement;
-    if(on&&!(d.fullscreenElement||d.webkitFullscreenElement)){const r=(el.requestFullscreen||el.webkitRequestFullscreen);if(r){const p=r.call(el);if(p&&p.catch)p.catch(()=>{})}}
+    if(on&&!IOS&&!(d.fullscreenElement||d.webkitFullscreenElement)){ // iPad: Safaris egen helskärm lägger ett X ovanpå Library-knappen – appens helskärm räcker
+const r=(el.requestFullscreen||el.webkitRequestFullscreen);if(r){const p=r.call(el);if(p&&p.catch)p.catch(()=>{})}}
     if(!on&&(d.fullscreenElement||d.webkitFullscreenElement)){const x=(d.exitFullscreen||d.webkitExitFullscreen);if(x){const p=x.call(d);if(p&&p.catch)p.catch(()=>{})}}
   }catch(e){}
   fsNav();if(song)render();scrollTo(0,0);
@@ -3247,7 +3310,7 @@ function fsGo(d){
   const S=LIB.sets[activeSet];toast(`${L.i+d+1} / ${L.songs.length} · ${(LIB.songs[it.songId]||{}).title||''}${S?' – '+S.name:''}`);
 }
 $('#fsPrev').onclick=()=>fsGo(-1);$('#fsNext').onclick=()=>fsGo(1);
-const busyUI=()=>document.querySelector('.dlg2.on,#dlg.on,#fdlg.on,#ldlg.on,#sdlg.on,#phelp.on');
+const busyUI=()=>document.querySelector('.dlg2.on,#dlg.on,#fdlg.on,#ldlg.on,#sdlg.on,#phelp.on,#ydlg.on');
 const typing=el=>el&&el.closest&&(el.closest('[contenteditable],textarea,select')||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|file)$/.test(el.type)));
 addEventListener('keydown',e=>{
   if(typing(e.target))return;
@@ -3680,7 +3743,7 @@ addEventListener('keydown',e=>{
   },true);
   window.barToolsSync=function(){
     const has=EDIT()&&song&&selBar!=null&&song.measures[selBar];
-    for(const id of ['btL','btR','btT','btK','btS','btClr','btReset','btInsB','btInsA','btDup','btDel'])$('#'+id).disabled=!has;
+    for(const id of ['btL','btR','btT','btK','btS','btClr','btReset','btInsB','btInsA','btDup','btDel','btReh','btSig','btEnd'])$('#'+id).disabled=!has;
     if(!has){$('#btLbl').textContent='No bar';return}
     const M=song.measures[selBar],e=(st.ed||{})[selBar];
     $('#btLbl').textContent='Bar '+(selBar+1);
@@ -3688,6 +3751,9 @@ addEventListener('keydown',e=>{
     $('#btR').value=M.repEnd?'}':M.right==='light-light'?']':/heavy$/.test(M.right||'')?'Z':'';
     $('#btT').value=M.time?M.time.join('/'):'';
     $('#btK').value=M.keyCh||'';$('#btS').value=M.ks||'';
+    $('#btReh').value=M.reh||'';sigMenu(M);
+    const es=M.endings.find(x=>x.type==='start'),stp=M.endings.some(x=>x.type==='stop');
+    $('#btEnd').value=es?((es.label||es.num||'').match(/\d+/g)||[]).join(','):stp?'stop':'';
     $('#btReset').disabled=!e;
   };
   const on=(id,f)=>$('#'+id).addEventListener('change',ev=>{if(selBar==null||!st)return;f(edOf(selBar),ev.target.value);afterEd()});
@@ -3696,6 +3762,25 @@ addEventListener('keydown',e=>{
   on('btT',(e,v)=>{e.time=v?v.split('/').map(Number):null});
   on('btK',(e,v)=>{if(v)e.key=v;else delete e.key});
   on('btS',(e,v)=>{if(v)e.ks=v;else delete e.ks});
+  on('btReh',(e,v)=>{e.reh=v.trim()});
+  // en meny: välj ett tecken för att lägga till det, välj det igen (✓) för att ta bort det
+  const SIGS=[['segno','𝄋 Segno'],['coda:l','𝄌 Coda – starts here'],['coda:r','To Coda 𝄌 – jump from here'],...['D.S. al Coda','D.S. al Fine','D.C. al Coda','D.C. al Fine','D.S.','D.C.','Fine'].map(t=>['jump:'+t,t])];
+  window.sigMenu=function(M){
+    const has=k=>k==='segno'?M.dirs.some(d=>d.k==='segno'):k.startsWith('coda:')?M.dirs.some(d=>d.k==='coda'&&d.side===k.slice(5)):M.dirs.some(d=>d.k==='words'&&d.t.trim().toLowerCase()===k.slice(5).toLowerCase());
+    const jw=M.dirs.find(d=>d.k==='words'&&JUMP_RX.test(d.t));
+    const list=SIGS.slice();if(jw&&!list.some(([k])=>k==='jump:'+jw.t))list.push(['jump:'+jw.t,jw.t]);
+    const on=list.filter(([k])=>has(k)).map(([,l])=>l);
+    $('#btSig').innerHTML=`<option value="">${on.length?esc(on.join(' + ')):'none – choose to add'}</option>`+list.map(([k,l])=>`<option value="${esc(k)}">${has(k)?'✓ ':'  '}${esc(l)}</option>`).join('');
+    $('#btSig').value='';
+  };
+  $('#btSig').addEventListener('change',ev=>{
+    const v=ev.target.value;if(!v||selBar==null||!st)return;const M=song.measures[selBar],e=edOf(selBar);
+    if(v==='segno')e.segno=!M.dirs.some(d=>d.k==='segno');
+    else if(v.startsWith('coda:')){const sd=v.slice(5);e.coda=M.dirs.some(d=>d.k==='coda'&&d.side===sd)?'':sd}
+    else{const t=v.slice(5);e.jump=M.dirs.some(d=>d.k==='words'&&d.t.trim().toLowerCase()===t.toLowerCase())?'':t}
+    afterEd();
+  });
+  on('btEnd',(e,v)=>{e.end=v});
   $('#btClr').onclick=()=>{if(selBar==null)return;const e=edOf(selBar);e.ch={};e.n=4;afterEd()};
   $('#btReset').onclick=()=>{if(selBar==null||!st.ed)return;delete st.ed[selBar];afterEd();toast('Bar '+(selBar+1)+' is back as in the original.')};
   barToolsSync();
@@ -3799,6 +3884,152 @@ addEventListener('keydown',e=>{
   $('#btInsA').onclick=()=>insertBar('a');
   $('#btDup').onclick=()=>insertBar('a',true);
   $('#btDel').onclick=()=>deleteBar();
+}
+
+/* ===== 2) synka text genom att klicka på ordet där varje takt börjar ===== */
+{
+  const Y={lines:[],words:[],marks:[],v:1,start:0};
+  const dlg=$('#ydlg');
+  const verseText=v=>{ // befintlig text i versen, takt för takt, som löptext
+    const out=[];song.measures.forEach(M=>{const t=((st.lyrics[M.i]||{})[v]||'').replace(LBL,m=>'\n'+m.trim()+'\n').replace(/\s*↵\s*/g,'\n').replace(/\t/g,' ');if(t.trim())out.push(t.trim())});
+    return out.join(' ').replace(/-\s+/g,'-').replace(/ *\n */g,'\n').replace(/\n{2,}/g,'\n').trim();
+  };
+  const firstEmpty=v=>{const M=song.measures.find(M=>!String((st.lyrics[M.i]||{})[v]||'').trim()&&M.chords.length);return M?M.i:0};
+  $('#bSync').onclick=()=>{
+    if(!song)return toast('Open a song first.');
+    $('#yV').innerHTML=Array.from({length:Math.max(1,st.verses)},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+    $('#yV').value='1';
+    const fill=()=>{const v=+$('#yV').value;$('#yText').value=(st.free||'').trim()&&v===1&&!hasSynced()?st.free.trim():(verseText(v)||(st.free||'').trim());$('#yStart').value=(firstEmpty(v)===0&&!verseText(v))?1:(verseText(v)?1:firstEmpty(v)+1)};
+    $('#yV').onchange=fill;fill();
+    $('#ySetup').hidden=false;$('#yRun').hidden=true;dlg.classList.add('on');
+  };
+  $('#yCancel').onclick=()=>dlg.classList.remove('on');
+  $('#yBack').onclick=()=>{$('#ySetup').hidden=false;$('#yRun').hidden=true};
+  $('#yGo').onclick=()=>{
+    const txt=$('#yText').value.replace(/\r/g,'');if(!txt.trim())return toast('Paste the text first.');
+    Y.v=+$('#yV').value;Y.start=Math.max(0,Math.min(song.measures.length-1,(+$('#yStart').value||1)-1));
+    Y.lines=[];Y.words=[];
+    for(const ln of txt.split('\n')){
+      const lab=/^\s*(?:\{([^}]{1,30})\}|\[([^\]]{1,30})\])\s*$/.exec(ln);
+      if(lab){Y.lines.push({label:(lab[1]||lab[2]).trim(),w:[]});continue}
+      const ws=ln.trim().split(/\s+/).filter(Boolean);if(!ws.length)continue;
+      const L={w:[]};for(const w of ws){L.w.push(Y.words.length);Y.words.push({t:w,line:Y.lines.length})}Y.lines.push(L);
+    }
+    Y.marks=[];$('#ySetup').hidden=true;$('#yRun').hidden=false;draw();
+  };
+  const nextBar=()=>Y.start+Y.marks.length;
+  function draw(){
+    const nb=nextBar(),M=song.measures[nb];
+    $('#yNext').innerHTML=M?`Bar ${nb+1}<span class="yc">${esc(M.chords.map(c=>{const p=nameP(trP(chordParts(c)));return p.nc?'N.C.':plain(p)}).join('  ')||'%')}</span>`:'All bars are used';
+    // vilket takt-nummer varje ord hör till
+    const startAt=new Map();Y.marks.forEach((m,k)=>{if(m.w!=null)startAt.set(m.w+':'+(m.off||0),Y.start+k)});
+    let cur=-1,h='';const owner=[];
+    const seq=Y.marks.map((m,k)=>({...m,bar:Y.start+k})).filter(m=>m.w!=null);
+    let si=0;
+    for(const L of Y.lines){
+      if(L.label!=null){h+=`<div class="yl ylab">${esc(L.label)}</div>`;continue}
+      h+='<div class="yl">';
+      for(const wi of L.w){
+        const w=Y.words[wi].t;
+        // delningar inne i ordet
+        const cuts=seq.filter(m=>m.w===wi).map(m=>m.off||0).sort((a,b)=>a-b);
+        let pos=0;const pts=[...new Set([0,...cuts])];
+        for(let q=0;q<pts.length;q++){
+          const a=pts[q],b=q+1<pts.length?pts[q+1]:w.length;if(b<=a)continue;
+          while(si<seq.length&&(seq[si].w<wi||(seq[si].w===wi&&(seq[si].off||0)<=a)))cur=seq[si++].bar;
+          const mk=startAt.get(wi+':'+a);
+          if(mk!=null)h+=`<span class="ym">${mk+1}</span>`;
+          h+=`<span class="yw${cur>=0?' b'+(cur%2):''}" data-w="${wi}" data-a="${a}">${esc(w.slice(a,b))}</span>`;
+        }
+        h+=' ';
+      }
+      h+='</div>';
+    }
+    $('#yWords').innerHTML=h;
+    const sk=Y.marks.filter(m=>m.w==null).length;
+    $('#yInfo').textContent=`${Y.marks.length-sk} bars marked${sk?`, ${sk} skipped`:''}. Click the first word of bar ${nb+1}.`;
+  }
+  $('#yWords').addEventListener('click',e=>{
+    const sp=e.target.closest('.yw');if(!sp||!song.measures[nextBar()])return;
+    const wi=+sp.dataset.w,a=+sp.dataset.a;let off=a;
+    if($('#ySplit').checked){
+      let o=null;try{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r&&sp.contains(r.startContainer))o=r.startOffset}else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(e.clientX,e.clientY);if(r&&sp.contains(r.offsetNode))o=r.offset}}catch(_){}
+      if(o!=null&&o>0&&o<sp.textContent.length)off=a+o;
+    }
+    // måste komma efter förra markeringen
+    const last=[...Y.marks].reverse().find(m=>m.w!=null);
+    if(last&&(wi<last.w||(wi===last.w&&off<=(last.off||0))))return toast('Click a word after the previous bar’s start.');
+    Y.marks.push({w:wi,off});draw();
+  });
+  $('#ySkip').onclick=()=>{if(!song.measures[nextBar()])return;Y.marks.push({w:null});draw()};
+  $('#yUndo').onclick=()=>{Y.marks.pop();draw()};
+  $('#yDone').onclick=()=>{
+    const seq=Y.marks.map((m,k)=>({...m,bar:Y.start+k}));
+    const real=seq.filter(m=>m.w!=null);if(!real.length){dlg.classList.remove('on');return}
+    // ordens text med radbrytningar och etiketter
+    const labelBefore=new Map();{let pend=null;Y.lines.forEach(L=>{if(L.label!=null)pend=L.label;else if(pend!=null&&L.w.length){labelBefore.set(L.w[0],pend);pend=null}})}
+    const lineEnd=new Set(Y.lines.filter(L=>L.w.length).map(L=>L.w[L.w.length-1]));
+    const piece=(a,b)=>{ // text från (w,off) till (w,off) – b exklusiv
+      let out='';
+      for(let wi=a.w;wi<=(b?b.w:Y.words.length-1);wi++){
+        const w=Y.words[wi].t,s0=wi===a.w?a.off||0:0,e0=b&&wi===b.w?b.off||0:w.length;
+        if(b&&wi===b.w&&e0===0)break;
+        let seg=w.slice(s0,e0);if(!seg)continue;
+        if(s0===0&&labelBefore.has(wi)&&!(wi===a.w&&false))seg=(out?'↵ ':'')+'{'+labelBefore.get(wi)+'} '+seg;
+        if(b&&wi===b.w&&e0<w.length&&!seg.endsWith('-'))seg+='-'; // ordet fortsätter i nästa takt
+        out+=(out&&!out.endsWith('-')?' ':'')+seg;
+        if(lineEnd.has(wi)&&e0===w.length&&!(b&&wi+1===b.w&&(b.off||0)===0))out+=' ↵';
+      }
+      return out.replace(/\s*↵\s*$/,'').trim();
+    };
+    const first=seq[0].bar,lastBar=seq[seq.length-1].bar;
+    if($('#yRepl').checked)for(let i=first;i<=lastBar;i++){const L=st.lyrics[i];if(L&&L[Y.v]!=null)delete L[Y.v]}
+    real.forEach((m,k)=>{const t=piece(m,real[k+1]||null);if(!t)return;(st.lyrics[m.bar]=st.lyrics[m.bar]||{})[Y.v]=t.replace(/^\{([^}]*)\}\s*/,'{$1} ')});
+    if(Y.v>st.verses){st.verses=Y.v;syncControls()}
+    dlg.classList.remove('on');snap();render();save();
+    toast(`Verse ${Y.v}: text placed in ${real.length} bars. Fine-tune with ◀ word / word ▶ on a bar.`,5000);
+  };
+}
+/* ===== 4) flytta ord mellan takter (redigeringsläget) ===== */
+{
+  const box=$('#lyMove');let curEl=null;
+  const toks=t=>{ // [etikett, ord …] – stavelser med bindestreck blir egna ord
+    const lm=LBL.exec(t||'');const lab=lm?lm[0]:'';let body=(t||'').slice(lab.length).replace(/\t/g,' \t ');
+    const w=[];for(const x of body.split(/ +/).filter(Boolean)){if(x==='\t'){w.push(x);continue}x.replace(/-(?=.)/g,'-\u0001').split('\u0001').forEach(p=>w.push(p))}
+    return {lab,w};
+  };
+  const join=({lab,w})=>{let o='';for(const x of w){o+=(o&&!o.endsWith('-')&&!o.endsWith('\t')&&x!=='\t'?' ':'')+x}return (lab+o.replace(/ ?\t ?/g,'\t')).replace(/\s+$/,'')};
+  function move(m,v,d){
+    const L=st.lyrics,t=(L[m]||{})[v]||'',T=toks(t);
+    const n=m+d;if(n<0||n>=song.measures.length)return false;
+    const idx=d<0?T.w.findIndex(x=>x!=='\t'):(()=>{for(let k=T.w.length-1;k>=0;k--)if(T.w[k]!=='\t')return k;return -1})();
+    if(idx<0)return false;
+    const word=T.w.splice(idx,1)[0];
+    const N=toks((L[n]||{})[v]||'');
+    if(d<0)N.w.push(word);else N.w.unshift(word);
+    (L[m]=L[m]||{})[v]=join(T);(L[n]=L[n]||{})[v]=join(N);
+    return true;
+  }
+  function place(el){
+    if(!el||!EDIT()||el.dataset.v==='n'){box.hidden=true;curEl=null;return}
+    curEl=el;const r=el.getBoundingClientRect();box.hidden=false;
+    box.style.left=(r.left+scrollX)+'px';box.style.top=(r.top+scrollY-34)+'px';
+  }
+  sheet.addEventListener('focusin',e=>{const el=e.target.closest('.lc');if(el)place(el)});
+  sheet.addEventListener('focusout',e=>{setTimeout(()=>{const a=document.activeElement;if(!a||!a.closest||!a.closest('.lc'))box.hidden=true},0)});
+  box.addEventListener('mousedown',e=>e.preventDefault()); // behåll fokus i takten
+  box.addEventListener('touchstart',e=>{},{passive:true});
+  function go(d){
+    if(!curEl)return;const m=+curEl.dataset.m,v=curEl.dataset.v;
+    // spara det som står i rutan först
+    const raw=curEl.classList.contains('split')||curEl.classList.contains('lbl')||curEl.classList.contains('dh')?rawOf(curEl):curEl.textContent.replace(/\u00a0/g,' ');
+    (st.lyrics[m]=st.lyrics[m]||{})[v]=raw;
+    if(!move(m,v,d))return toast(d<0?'No word to move, or this is the first bar.':'No word to move, or this is the last bar.');
+    snap();save();render();
+    const el=sheet.querySelector(`.lc[data-m="${m}"][data-v="${v}"]`);if(el){el.focus();place(el)}
+  }
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.d)});
+  sheet.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.lc');if(!el||!e.altKey||!EDIT())return;if(e.key==='ArrowLeft'){e.preventDefault();curEl=el;go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();curEl=el;go(1)}});
 }
 
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms)}
